@@ -17,8 +17,10 @@
 
 #include <cstdio>
 #include <cstdlib>
+#include <filesystem>
 #include <memory>
 #include <string>
+#include <system_error>
 
 #include "gtest/gtest.h"
 
@@ -104,8 +106,22 @@ int main(int argc, char** argv) {
     std::fprintf(stderr, "Cyber configuration is missing from runfiles.\n");
     return 1;
   }
-  const auto cyber_path = config.substr(0, config.size() - suffix.size());
-  setenv("CYBER_PATH", cyber_path.c_str(), 1);
+  std::error_code ec;
+  const std::filesystem::path resolved_config =
+      std::filesystem::canonical(config, ec);
+  if (ec) {
+    std::fprintf(stderr, "Cyber configuration is unreadable (%s): %s\n",
+                 config.c_str(), ec.message().c_str());
+    return 1;
+  }
+  const std::string resolved_str = resolved_config.string();
+  if (resolved_str.size() <= suffix.size()) {
+    std::fprintf(stderr, "Cyber configuration path is invalid.\n");
+    return 1;
+  }
+  const auto runtime_root =
+      resolved_str.substr(0, resolved_str.size() - suffix.size());
+  setenv("WHEELOS_RUNTIME_ROOT", runtime_root.c_str(), 1);
   if (!apollo::cyber::Init("transform_component_test")) {
     return 1;
   }

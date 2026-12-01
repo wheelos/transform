@@ -6,13 +6,12 @@ load("@rules_pkg//pkg:mappings.bzl", "pkg_attributes", "pkg_filegroup", "pkg_fil
 package(default_visibility = ["//visibility:private"])
 
 runtime_module(
-    name = "module",
+    name = "transform",
     components = [":libstatic_transform_component.so"],
     files = {
         "runtime/static_transform.dag": "dag/transform/static_transform.dag",
         "runtime/static_transform.launch": "launch/transform/static_transform.launch",
     },
-    module_name = "transform",
     visibility = ["//visibility:public"],
 )
 
